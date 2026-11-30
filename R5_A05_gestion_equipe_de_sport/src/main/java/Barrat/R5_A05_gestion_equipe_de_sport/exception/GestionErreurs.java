@@ -6,6 +6,7 @@ import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -25,6 +26,11 @@ public class GestionErreurs {
     @ExceptionHandler(RequeteInvalideException.class)
     public ResponseEntity<Map<String, Object>> invalide(RequeteInvalideException e) {
         return reponse(HttpStatus.BAD_REQUEST, e.getMessage());
+    }
+    
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<Map<String, Object>> invalide(AccessDeniedException e) {
+        return reponse(HttpStatus.FORBIDDEN, e.getMessage());
     }
     
     private ResponseEntity<Map<String, Object>> reponse(HttpStatus status, String message) {

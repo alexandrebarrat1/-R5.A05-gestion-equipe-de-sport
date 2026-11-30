@@ -1,7 +1,11 @@
 package Barrat.R5_A05_gestion_equipe_de_sport.security;
 
+import java.time.Instant;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -13,7 +17,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+import io.jsonwebtoken.io.IOException;
 import jakarta.servlet.DispatcherType;
+import jakarta.servlet.http.HttpServletResponse;
 
 @Configuration
 @EnableMethodSecurity
@@ -32,11 +38,29 @@ public class R505WebSecurityConfigurer {
                 .authorizeHttpRequests(auth -> auth
                 	    .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 	    .requestMatchers("/auth/login").permitAll()
-                	    .anyRequest().authenticated());
+                        .requestMatchers(HttpMethod.GET, "/joueur/**").hasAnyRole("entraineur", "joueur")
+                        .requestMatchers(HttpMethod.GET, "/match").hasAnyRole("entraineur", "joueur")
+                        .requestMatchers(HttpMethod.GET, "/match/**").hasAnyRole("entraineur", "joueur")
+                        .requestMatchers(HttpMethod.GET, "/participation").hasAnyRole("entraineur", "joueur")
+                        .requestMatchers(HttpMethod.GET, "/participation/**").hasAnyRole("entraineur", "joueur")
+                        .anyRequest().hasRole("entraineur"))
+                .exceptionHandling(e -> e
+                        .authenticationEntryPoint((req, res, ex) ->
+                            ecrireErreur(res, HttpStatus.UNAUTHORIZED, "Authentification requise ou token invalide"))
+                        .accessDeniedHandler((req, res, ex) ->
+                            ecrireErreur(res, HttpStatus.FORBIDDEN, "Vous n'avez pas les droits pour cette action")));;
 
         http.authenticationProvider(provider);
         http.addFilterBefore(authenticationJwtTokenFilter(), UsernamePasswordAuthenticationFilter.class);
         return http.build();
+    }
+    
+    private static void ecrireErreur(HttpServletResponse res, HttpStatus status, String message) throws IOException, java.io.IOException {
+        res.setStatus(status.value());
+        res.setContentType("application/json;charset=UTF-8");
+        res.getWriter().write(String.format(
+                "{\"timestamp\":\"%s\",\"status\":%d,\"error\":\"%s\",\"message\":\"%s\"}",
+                Instant.now(), status.value(), status.getReasonPhrase(), message));
     }
 
     @Bean

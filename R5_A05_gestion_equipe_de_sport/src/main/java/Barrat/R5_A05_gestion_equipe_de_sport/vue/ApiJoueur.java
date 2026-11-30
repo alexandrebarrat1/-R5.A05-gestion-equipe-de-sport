@@ -1,9 +1,11 @@
 package Barrat.R5_A05_gestion_equipe_de_sport.vue;
 
 
+import org.springframework.security.access.AccessDeniedException;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -43,10 +45,18 @@ public class ApiJoueur {
     }
 	
 	@GetMapping("/joueur/{id}")
-    public Joueur getOne(@PathVariable Long id) {
-		this.assertJoueurExiste(id);
-        return joueurRepository.findById(id).orElseThrow(() -> ApiJoueur.getThrowIdIntrouvable()) ;
-    }
+	public Joueur getOne(@PathVariable Long id, Authentication auth) throws AccessDeniedException {
+	    Joueur joueur = joueurRepository.findById(id)
+	            .orElseThrow(() -> ApiJoueur.getThrowIdIntrouvable());
+
+	    boolean estProf = auth.getAuthorities().stream()
+	            .anyMatch(a -> a.getAuthority().equals("ROLE_entraineur"));
+
+	    if (!estProf && !joueur.getNumeroLicence().equals(auth.getName())) {
+	        throw new AccessDeniedException("Vous ne pouvez regarder que votre fiche personnelle");
+	    }
+	    return joueur;
+	}
 	
 	@PostMapping("/joueur")
 	public JoueurCreeAvecMdp postJoueur(@Valid @RequestBody Joueur joueur) {

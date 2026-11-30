@@ -33,12 +33,12 @@ public class R505UserDetailsService implements UserDetailsService {
         return profRepository.findByLogin(login)
                 .<UserDetails>map(p -> User.withUsername(p.getLogin())
                         .password(p.getMdp())          
-                        .roles("PROF")
+                        .roles("entraineur")
                         .build())
                 .or(() -> joueurRepository.findByNumeroLicence(login)
                         .map(j -> User.withUsername(j.getNumeroLicence())
                                 .password(j.getMdp())
-                                .roles("JOUEUR")
+                                .roles("joueur")
                                 .build()))
                 .orElseThrow(() -> new UsernameNotFoundException("Utilisateur introuvable"));
     }
