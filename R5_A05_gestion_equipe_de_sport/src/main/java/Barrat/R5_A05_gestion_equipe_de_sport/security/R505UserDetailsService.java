@@ -1,9 +1,7 @@
 package Barrat.R5_A05_gestion_equipe_de_sport.security;
 
 
-import java.util.HashMap;
-import java.util.Map;
-
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -11,35 +9,39 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import Barrat.R5_A05_gestion_equipe_de_sport.model.repository.JoueurRepository;
+import Barrat.R5_A05_gestion_equipe_de_sport.model.repository.ProfRepository;
+
 @Service
 public class R505UserDetailsService implements UserDetailsService {
 
 
-    private Map<String, UserDetails> users = new HashMap<>();
-    private PasswordEncoder encoder;
+    
+    @Autowired
+    private final ProfRepository profRepository;
+    
+    @Autowired
+    private final JoueurRepository joueurRepository;
 
-    public R505UserDetailsService(PasswordEncoder encoder) {
-    	this.encoder = encoder;
+    public R505UserDetailsService(PasswordEncoder encoder, JoueurRepository joueurRepository, ProfRepository profRepository) {
+		this.profRepository = profRepository;
+		this.joueurRepository = joueurRepository;
     }
     
-    public void createUser() {
-    	this.users = new HashMap<>();
-    	users.put("admin", User.withUsername("admin")
-                .password(encoder.encode("admin123"))
-                .roles("ADMIN")
-                .build());
-        users.put("user", User.withUsername("user")
-                .password(encoder.encode("user123"))
-                .roles("USER")
-                .build());
+    @Override
+    public UserDetails loadUserByUsername(String login) {
+        return profRepository.findByLogin(login)
+                .<UserDetails>map(p -> User.withUsername(p.getLogin())
+                        .password(p.getMdp())          
+                        .roles("PROF")
+                        .build())
+                .or(() -> joueurRepository.findByNumeroLicence(login)
+                        .map(j -> User.withUsername(j.getNumeroLicence())
+                                .password(j.getMdp())
+                                .roles("JOUEUR")
+                                .build()))
+                .orElseThrow(() -> new UsernameNotFoundException("Utilisateur introuvable"));
     }
 
-    @Override
-    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-    	this.createUser();
-        UserDetails u = users.get(username);
-        if (u == null) throw new UsernameNotFoundException(username);
-        return u;
-    }
 }
 

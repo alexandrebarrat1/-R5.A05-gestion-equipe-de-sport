@@ -4,7 +4,7 @@ import java.sql.Date;
 import java.util.ArrayList;
 import java.util.List;
 
-
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import jakarta.persistence.CascadeType;
@@ -21,6 +21,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
 @Entity
+@JsonIgnoreProperties({"mdp"})
 @JsonPropertyOrder({"idJoueur", "nom", "prenom", "dateNaissance", "numeroLicence", "taille", "poids", "statut"})
 public class Joueur {
 
@@ -54,6 +55,17 @@ public class Joueur {
     
     @OneToMany(mappedBy = "joueur", cascade = CascadeType.REMOVE, orphanRemoval = true)
     private List<Commentaire> commentaires = new ArrayList<>();
+    
+    private String mdp;
+    
+    
+    public String getMdp() {
+    	return mdp;
+    }
+    
+    public void setMdp(String mdp) {
+    	this.mdp = mdp;
+    }
 
 	public String getNumeroLicence() {
 		return numeroLicence;
