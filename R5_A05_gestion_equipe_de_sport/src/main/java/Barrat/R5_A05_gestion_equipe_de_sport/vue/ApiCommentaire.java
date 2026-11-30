@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -52,9 +53,17 @@ public class ApiCommentaire {
     }
 	
 	@GetMapping("/commentaire/{id}")
-    public Commentaire getOne(@PathVariable Long id) {
-		this.assertCommentaireExiste(id);
-        return commentaireRepository.findById(id).orElseThrow(() -> ApiCommentaire.getThrowIdIntrouvable()) ;
+    public Commentaire getOne(@PathVariable Long id, Authentication auth) {
+		Commentaire commentaire = commentaireRepository.findById(id).orElseThrow(() -> ApiCommentaire.getThrowIdIntrouvable());
+		ApiJoueur.verifierAccesJoueur(commentaire.getJoueur().getIdJoueur(), auth);
+        return commentaire;
+    }
+	
+	@GetMapping("/joueur/{id}/commentaire")
+    public List<Commentaire> getCommentByJoueur(@PathVariable Long id, Authentication auth) {
+		ApiJoueur.verifierAccesJoueur(id, auth);
+		List<Commentaire> commentaires = commentaireRepository.findByJoueur_IdJoueur(id);
+        return commentaires;
     }
 	
 	@DeleteMapping("/commentaire/{id}")

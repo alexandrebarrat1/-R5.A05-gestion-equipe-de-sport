@@ -20,12 +20,16 @@ import Barrat.R5_A05_gestion_equipe_de_sport.exception.RessourceIntrouvableExcep
 import Barrat.R5_A05_gestion_equipe_de_sport.model.Joueur;
 import Barrat.R5_A05_gestion_equipe_de_sport.model.MotDePasse;
 import Barrat.R5_A05_gestion_equipe_de_sport.model.repository.JoueurRepository;
+import Barrat.R5_A05_gestion_equipe_de_sport.security.UserJoueur;
 import jakarta.validation.Valid;
 import Barrat.R5_A05_gestion_equipe_de_sport.model.dto.JoueurCreeAvecMdp;
 
 
 @RestController
 public class ApiJoueur {
+	
+	@Autowired
+	private JoueurRepository joueurRepository;
 	
 	public static RessourceIntrouvableException getThrowIdIntrouvable() {
 		return new RessourceIntrouvableException("Joueur introuvable");
@@ -34,9 +38,17 @@ public class ApiJoueur {
 	public static RessourceConflictException getThrowConflictLicence() {
 		return new RessourceConflictException("Numéro de licence déjà utilisé");
 	}
-		
-	@Autowired
-	private JoueurRepository joueurRepository;
+	
+	public static void verifierAccesJoueur(Long id, Authentication auth) {
+		boolean estProf = auth.getAuthorities().stream()
+		        .anyMatch(a -> a.getAuthority().equals("ROLE_entraineur"));
+
+		boolean estMoi = auth.getPrincipal() instanceof UserJoueur j && id.equals(j.getId());
+
+		if (!estProf && !estMoi) {
+		    throw new AccessDeniedException("Vous ne pouvez regarder que votre fiche personnelle");
+		}
+	}
 
 	@GetMapping("/joueur")
     public List<Joueur> getAll() {
@@ -46,17 +58,15 @@ public class ApiJoueur {
 	
 	@GetMapping("/joueur/{id}")
 	public Joueur getOne(@PathVariable Long id, Authentication auth) throws AccessDeniedException {
+
+		ApiJoueur.verifierAccesJoueur(id, auth);
+	    
 	    Joueur joueur = joueurRepository.findById(id)
 	            .orElseThrow(() -> ApiJoueur.getThrowIdIntrouvable());
-
-	    boolean estProf = auth.getAuthorities().stream()
-	            .anyMatch(a -> a.getAuthority().equals("ROLE_entraineur"));
-
-	    if (!estProf && !joueur.getNumeroLicence().equals(auth.getName())) {
-	        throw new AccessDeniedException("Vous ne pouvez regarder que votre fiche personnelle");
-	    }
+	    
 	    return joueur;
 	}
+
 	
 	@PostMapping("/joueur")
 	public JoueurCreeAvecMdp postJoueur(@Valid @RequestBody Joueur joueur) {
