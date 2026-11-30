@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import Barrat.R5_A05_gestion_equipe_de_sport.model.dto.ConnexionDto;
 import Barrat.R5_A05_gestion_equipe_de_sport.security.JwtDTO;
 import Barrat.R5_A05_gestion_equipe_de_sport.security.TokenGenerator;
+import Barrat.R5_A05_gestion_equipe_de_sport.security.UserJoueur;
 import jakarta.validation.Valid;
 
 @RestController
@@ -37,7 +38,10 @@ public class ApiAuth {
         List<String> roles = auth.getAuthorities().stream()
                 .map(GrantedAuthority::getAuthority)
                 .toList();
-
+        
+        if (auth.getPrincipal() instanceof UserJoueur joueur) {
+        	return new JwtDTO(token, connexion.login(), roles, joueur.getId());
+        }
         return new JwtDTO(token, connexion.login(), roles);
     }
     

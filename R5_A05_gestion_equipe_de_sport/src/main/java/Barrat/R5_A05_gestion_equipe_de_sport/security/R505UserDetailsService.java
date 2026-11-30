@@ -36,10 +36,8 @@ public class R505UserDetailsService implements UserDetailsService {
                         .roles("entraineur")
                         .build())
                 .or(() -> joueurRepository.findByNumeroLicence(login)
-                        .map(j -> User.withUsername(j.getNumeroLicence())
-                                .password(j.getMdp())
-                                .roles("joueur")
-                                .build()))
+                        .map(j -> new UserJoueur(
+                                j.getNumeroLicence(), j.getMdp(), "joueur", j.getIdJoueur())))
                 .orElseThrow(() -> new UsernameNotFoundException("Utilisateur introuvable"));
     }
 
