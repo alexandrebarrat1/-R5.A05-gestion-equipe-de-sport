@@ -37,13 +37,17 @@ public class R505WebSecurityConfigurer {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                 	    .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                	    .requestMatchers("/auth/login").permitAll()
+                	    .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
+                	    .requestMatchers(HttpMethod.PATCH, "/auth/mdp").hasAnyRole("entraineur", "joueur")
                 	    .requestMatchers(HttpMethod.GET, "/joueur").hasRole("entraineur")
                         .requestMatchers(HttpMethod.GET, "/joueur/*").hasAnyRole("entraineur", "joueur")
                         .requestMatchers(HttpMethod.GET, "/commentaire/*").hasAnyRole("entraineur", "joueur")
                         .requestMatchers(HttpMethod.GET, "/joueur/*/commentaire").hasAnyRole("entraineur", "joueur")
-                        .requestMatchers(HttpMethod.GET, "/match/**").hasAnyRole("entraineur", "joueur")
-                        .requestMatchers(HttpMethod.GET, "/participation/**").hasAnyRole("entraineur", "joueur")
+                        .requestMatchers(HttpMethod.GET, "/match").hasAnyRole("entraineur", "joueur")
+                        .requestMatchers(HttpMethod.GET, "/match/*").hasAnyRole("entraineur", "joueur")
+                        .requestMatchers(HttpMethod.GET, "/match/*/participations/*").hasAnyRole("entraineur", "joueur")
+                        .requestMatchers(HttpMethod.GET, "/match/*/participations").hasAnyRole("entraineur", "joueur")
+                        .requestMatchers(HttpMethod.GET, "/joueur/*/participations").hasAnyRole("entraineur", "joueur")
                         .anyRequest().hasRole("entraineur"))
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint((req, res, ex) ->
