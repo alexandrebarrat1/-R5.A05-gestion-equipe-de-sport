@@ -1,7 +1,7 @@
 package Barrat.R5_A05_gestion_equipe_de_sport.model;
 import com.fasterxml.jackson.annotation.JsonValue;
 
-public enum Statut {
+public enum Statut implements EnumValue {
     ACTIF("actif"),
     INACTIF("inactif"),
     SUSPENDU("suspendu");

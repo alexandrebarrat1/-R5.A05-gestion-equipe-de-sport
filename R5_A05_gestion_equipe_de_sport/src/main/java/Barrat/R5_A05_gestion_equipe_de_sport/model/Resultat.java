@@ -2,7 +2,7 @@ package Barrat.R5_A05_gestion_equipe_de_sport.model;
 
 import com.fasterxml.jackson.annotation.JsonValue;
 
-public enum Resultat {
+public enum Resultat implements EnumValue {
 	VICTOIRE("Victoire"),
 	NUL("Nul"),
     DEFAITE("Défaite");

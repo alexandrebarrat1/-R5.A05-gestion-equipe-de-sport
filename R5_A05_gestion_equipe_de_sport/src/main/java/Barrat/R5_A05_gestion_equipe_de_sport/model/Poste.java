@@ -5,7 +5,7 @@ import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonValue;
 
-public enum Poste {
+public enum Poste implements EnumValue {
 	MENEUR("Meneur"),
 	ARRIERE("Arrière"),
     AILIER("Ailier"),
