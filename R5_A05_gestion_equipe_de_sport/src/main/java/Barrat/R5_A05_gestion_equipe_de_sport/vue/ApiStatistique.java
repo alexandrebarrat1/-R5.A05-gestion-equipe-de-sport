@@ -1,6 +1,7 @@
 package Barrat.R5_A05_gestion_equipe_de_sport.vue;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
@@ -30,7 +31,8 @@ public class ApiStatistique {
 	}
 	
 	@GetMapping("/stats/joueur/{id}")
-	public StatJoueurDto getStatJoueur(@PathVariable Long id) {
+	public StatJoueurDto getStatJoueur(@PathVariable Long id, Authentication auth) {
+		ApiJoueur.verifierAccesJoueur(id, auth);
 		if ( id ==  null || !joueurRepository.existsById(id)) {
 	        throw ApiJoueur.getThrowIdIntrouvable();
 	    }

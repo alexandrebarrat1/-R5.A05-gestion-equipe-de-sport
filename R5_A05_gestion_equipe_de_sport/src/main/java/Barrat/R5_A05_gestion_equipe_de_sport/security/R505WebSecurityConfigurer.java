@@ -48,6 +48,8 @@ public class R505WebSecurityConfigurer {
                         .requestMatchers(HttpMethod.GET, "/match/*/participations/*").hasAnyRole("entraineur", "joueur")
                         .requestMatchers(HttpMethod.GET, "/match/*/participations").hasAnyRole("entraineur", "joueur")
                         .requestMatchers(HttpMethod.GET, "/joueur/*/participations").hasAnyRole("entraineur", "joueur")
+                        .requestMatchers(HttpMethod.GET, "/stats/match").hasAnyRole("entraineur", "joueur")
+                        .requestMatchers(HttpMethod.GET, "/stats/joueur/*").hasAnyRole("entraineur", "joueur")
                         .anyRequest().hasRole("entraineur"))
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint((req, res, ex) ->

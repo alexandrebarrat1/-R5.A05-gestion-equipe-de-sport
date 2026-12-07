@@ -8,7 +8,6 @@ import org.springframework.data.repository.query.Param;
 
 import Barrat.R5_A05_gestion_equipe_de_sport.model.Participation;
 import Barrat.R5_A05_gestion_equipe_de_sport.model.dto.StatJoueur;
-import Barrat.R5_A05_gestion_equipe_de_sport.model.dto.StatJoueurDto;
 
 public interface StatJoueurRepository extends JpaRepository<Participation, Integer> {
 
